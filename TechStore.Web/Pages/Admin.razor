@@ -7,100 +7,123 @@
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
-
-
-<section class="bg-dark text-white p-4 rounded shadow mb-4">
-    <div class="container text-center">
-        <h1 class="fw-bold">Painel Administrativo</h1>
-        <p class="lead mb-0">Bem-vindo ao painel de gerenciamento de produtos.</p>
+<section class="hero-tech p-4 mb-4" aria-labelledby="titulo-admin">
+    <div class="container text-center position-relative" style="z-index: 2;">
+        <span class="badge rounded-pill mb-2 px-3 py-2"
+              style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); font-size: 0.75rem; letter-spacing: 0.05em;">
+            <i class="bi bi-shield-lock-fill me-1" aria-hidden="true"></i> ÁREA RESTRITA
+        </span>
+        <h1 id="titulo-admin" class="h2 fw-bold mb-2">Painel Administrativo</h1>
+        <p class="mb-0" style="color: #cbd5e1;">Bem-vindo ao painel de gerenciamento de produtos.</p>
     </div>
 </section>
 
+<div class="card border-0 mb-5"
+     style="background-color: var(--bg-surface); border: 1px solid var(--border-color) !important; border-radius: 18px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); overflow: hidden;">
 
-<div class="card shadow-sm border-0">
-    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Gerenciamento de Produtos</h5>
+    <div class="card-header d-flex flex-wrap gap-3 justify-content-between align-items-center p-4"
+         style="background-color: #0f172a; border-bottom: 1px solid var(--border-color);">
+        <h2 class="h5 mb-0 fw-bold text-white">Gerenciamento de Produtos</h2>
 
-        <button class="btn btn-success btn-sm" @onclick="NovoProduto">
-            <i class="bi bi-plus-lg"></i> Novo Produto
-        </button>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-primary btn-sm px-3" @onclick="NovoProduto">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Novo Produto
+            </button>
 
-        <button class="btn btn-primary btn-sm" @onclick="NovaCategoria">
-            <i class="bi bi-tags"></i> + Categoria
-        </button>
+            <button type="button" class="btn btn-outline-info btn-sm rounded-pill px-3" @onclick="NovaCategoria">
+                <i class="bi bi-tags me-1" aria-hidden="true"></i> + Categoria
+            </button>
+        </div>
     </div>
 
-    
+    <div class="card-body p-4">
 
-    <div class="card-body">
+        @if (!string.IsNullOrEmpty(mensagemStatus))
+        {
+            <div role="status" aria-live="polite" class="alert alert-success py-2 small mb-3">
+                @mensagemStatus
+            </div>
+        }
 
         @if (produtos == null)
         {
-            <div class="text-center py-4">
-                <div class="spinner-border text-primary"></div>
-                <p class="mt-2">Carregando produtos...</p>
+            <div class="text-center py-5" role="status" aria-live="polite">
+                <div class="spinner-border text-info" aria-hidden="true"></div>
+                <p class="mt-2 text-muted mb-0">Carregando produtos...</p>
             </div>
         }
         else if (!produtos.Any())
         {
-            <div class="alert alert-info">
+            <div class="alert alert-info mb-0" role="status" aria-live="polite">
                 Nenhum produto cadastrado.
             </div>
         }
         else
         {
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Nome</th>
-                            <th>Preço</th>
-                            <th>Estoque</th>
-                            <th class="text-end">Ações</th>
+                <table class="table table-dark table-hover align-middle mb-0"
+                       style="--bs-table-bg: transparent; --bs-table-hover-bg: rgba(99, 102, 241, 0.08);">
+                    <caption class="visually-hidden">Lista de produtos cadastrados na TechStore</caption>
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <th scope="col">Nome</th>
+                            <th scope="col">Preço</th>
+                            <th scope="col">Estoque</th>
+                            <th scope="col" class="text-end">Ações</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var p in produtos)
                         {
                             <tr>
-                                <td class="fw-semibold">@p.Nome</td>
+                                <td class="fw-semibold text-white">@p.Nome</td>
 
-                                <td class="text-success fw-bold">
+                                <td class="fw-bold" style="color: var(--primary-glow);">
+                                    <span class="visually-hidden">Preço: </span>
                                     R$ @p.Preco.ToString("N2")
                                 </td>
 
                                 <td>
                                     @if (p.QuantidadeEstoque > 10)
                                     {
-                                        <span class="badge bg-success">
+                                        <span class="badge bg-success rounded-pill px-3">
                                             @p.QuantidadeEstoque
+                                            <span class="visually-hidden"> unidades em estoque</span>
                                         </span>
                                     }
                                     else if (p.QuantidadeEstoque > 0)
                                     {
-                                        <span class="badge bg-warning text-dark">
+                                        <span class="badge bg-warning text-dark rounded-pill px-3">
                                             @p.QuantidadeEstoque
+                                            <span class="visually-hidden"> unidades — estoque baixo</span>
                                         </span>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-danger">
+                                        <span class="badge bg-danger rounded-pill px-3">
                                             Sem estoque
                                         </span>
                                     }
                                 </td>
 
                                 <td class="text-end">
-                                    <button class="btn btn-outline-warning btn-sm me-2"
-                                            @onclick="() => EditarProduto(p.Id)">
-                                        <i class="bi bi-pencil"></i>
+                                    <button type="button"
+                                            class="btn btn-outline-warning btn-sm me-2 rounded-circle"
+                                            style="width: 34px; height: 34px;"
+                                            @onclick="() => EditarProduto(p.Id)"
+                                            aria-label="@($"Editar produto {p.Nome}")"
+                                            title="Editar">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
                                     </button>
 
-                                    <button class="btn btn-outline-danger btn-sm"
-                                            @onclick="() => ExcluirProduto(p.Id)">
-                                        <i class="bi bi-trash"></i>
+                                    <button type="button"
+                                            class="btn btn-outline-danger btn-sm rounded-circle"
+                                            style="width: 34px; height: 34px;"
+                                            @onclick="() => ExcluirProduto(p.Id, p.Nome)"
+                                            aria-label="@($"Excluir produto {p.Nome}")"
+                                            title="Excluir">
+                                        <i class="bi bi-trash" aria-hidden="true"></i>
                                     </button>
-
                                 </td>
                             </tr>
                         }
@@ -112,9 +135,9 @@
     </div>
 </div>
 
-
 @code {
     private List<ProdutoDTO>? produtos;
+    private string? mensagemStatus;
 
     protected override async Task OnInitializedAsync()
     {
@@ -131,17 +154,18 @@
         Navigation.NavigateTo($"/admin/editar/{id}");
     }
 
-    private async Task ExcluirProduto(int id)
+    private async Task ExcluirProduto(int id, string nome)
     {
         var confirmar = await JS.InvokeAsync<bool>(
             "confirm",
-            "Tem certeza que deseja excluir este produto?"
+            $"Tem certeza que deseja excluir o produto \"{nome}\"?"
         );
 
         if (confirmar)
         {
             await ProdutoService.DeletarProduto(id);
             produtos = await ProdutoService.ObterProdutosAdmin();
+            mensagemStatus = $"Produto \"{nome}\" excluído com sucesso.";
         }
     }
 
@@ -150,6 +174,3 @@
         Navigation.NavigateTo("/admin/categorias/nova");
     }
 }
-
-
-

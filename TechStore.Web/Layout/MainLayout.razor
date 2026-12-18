@@ -3,18 +3,35 @@
 @inject NavigationManager Navigation
 @inject CarrinhoService Carrinho
 @inject AuthService Auth
+@inject IJSRuntime JS
 
-<nav class="navbar navbar-dark bg-dark shadow sticky-top">
-    <div class="container-fluid px-3">
+<!-- Skip Link para navegação por teclado -->
+<a href="#conteudo-principal" class="skip-link">
+    Pular para o conteúdo principal
+</a>
+
+<nav class="navbar navbar-dark tech-navbar sticky-top" aria-label="Navegação principal">
+    <div class="container py-1">
 
         <!-- LOGO -->
-        <a href="/" class="navbar-brand fw-bold">💻 TechStore</a>
+        <a href="/" class="navbar-brand d-flex align-items-center gap-2 fw-bold fs-4 text-white"
+           aria-label="TechStore - Página inicial">
+            <span class="tech-logo-icon" aria-hidden="true">
+                <i class="bi bi-lightning-charge-fill"></i>
+            </span>
+            <span>Tech<span style="color: var(--primary-glow);">Store</span></span>
+        </a>
 
         <!-- BUSCA (só desktop) -->
-        <div class="d-none d-md-flex flex-grow-1 mx-4" style="max-width:400px">
-            <input type="text"
-                   class="form-control form-control-sm rounded-pill"
-                   placeholder="Buscar produtos..."
+        <div class="d-none d-md-flex flex-grow-1 mx-4 position-relative"
+             style="max-width: 440px;"
+             role="search">
+            <label for="busca-desktop" class="visually-hidden">Buscar produtos</label>
+            <i class="bi bi-search tech-search-icon" aria-hidden="true"></i>
+            <input id="busca-desktop"
+                   type="search"
+                   class="form-control tech-search-input rounded-pill"
+                   placeholder="Buscar produtos, marcas, setups..."
                    @bind="termoPesquisa"
                    @bind:event="oninput"
                    @onkeydown="OnKeyDown" />
@@ -22,17 +39,27 @@
 
         <!-- MENU DESKTOP (só md+) -->
         <div class="d-none d-md-flex align-items-center gap-3">
-            <NavLink href="/" class="text-white text-decoration-none small">
-                <i class="bi bi-house"></i> Início
+            <!-- BOTÃO ALTERNAR TEMA (DESKTOP) -->
+            <button type="button"
+                    class="tech-nav-link border-0 bg-transparent"
+                    @onclick="AlternarTema"
+                    aria-label="@(temaAtual == "dark" ? "Ativar tema claro" : "Ativar tema escuro")"
+                    title="@(temaAtual == "dark" ? "Ativar tema claro" : "Ativar tema escuro")">
+                <i class="bi @(temaAtual == "dark" ? "bi-sun-fill text-warning" : "bi-moon-stars-fill")" aria-hidden="true"></i>
+            </button>
+
+            <NavLink href="/" Match="NavLinkMatch.All" class="tech-nav-link">
+                <i class="bi bi-house" aria-hidden="true"></i> Início
             </NavLink>
-            <NavLink href="/produtos" class="text-white text-decoration-none small">
-                <i class="bi bi-grid"></i> Produtos
+            <NavLink href="/produtos" class="tech-nav-link">
+                <i class="bi bi-grid" aria-hidden="true"></i> Produtos
             </NavLink>
-            <NavLink href="/carrinho" class="text-white text-decoration-none small position-relative">
-                <i class="bi bi-cart"></i> Carrinho
+            <NavLink href="/carrinho" class="tech-nav-link position-relative"
+                     aria-label="@(Auth.IsAuthenticated && Carrinho.QuantidadeTotal > 0 ? $"Carrinho de compras, {Carrinho.QuantidadeTotal} {(Carrinho.QuantidadeTotal == 1 ? "item" : "itens")}" : "Carrinho de compras vazio")">
+                <i class="bi bi-cart3 fs-5" aria-hidden="true"></i>
                 @if (Auth.IsAuthenticated && Carrinho.QuantidadeTotal > 0)
                 {
-                    <span class="badge bg-warning text-dark ms-1">
+                    <span class="tech-cart-badge" aria-hidden="true">
                         @Carrinho.QuantidadeTotal
                     </span>
                 }
@@ -40,20 +67,20 @@
 
             @if (Auth.IsAuthenticated)
             {
-                <NavLink href="/perfil" class="text-white text-decoration-none small">
-                    <i class="bi bi-person"></i> @Auth.UserName
+                <NavLink href="/perfil" class="tech-nav-link">
+                    <i class="bi bi-person-circle" aria-hidden="true"></i> @Auth.UserName
                 </NavLink>
-                <a href="#" class="text-white text-decoration-none small"
+                <a href="#" class="tech-nav-link text-danger"
                    @onclick="Logout" @onclick:preventDefault>
-                    <i class="bi bi-box-arrow-right"></i> Sair
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair
                 </a>
             }
             else
             {
-                <NavLink href="/login" class="text-white text-decoration-none small">
-                    <i class="bi bi-person-circle"></i> Entrar
+                <NavLink href="/login" class="tech-nav-link">
+                    <i class="bi bi-person" aria-hidden="true"></i> Entrar
                 </NavLink>
-                <NavLink href="/registrar" class="btn btn-outline-success btn-sm rounded-pill px-3">
+                <NavLink href="/registrar" class="btn btn-primary btn-sm rounded-pill px-3">
                     Cadastrar-se
                 </NavLink>
             }
@@ -61,16 +88,20 @@
             <AuthorizeView Roles="Admin">
                 <Authorized>
                     <NavLink href="/admin" class="btn btn-warning btn-sm rounded-pill px-3 fw-bold">
-                        <i class="bi bi-shield-lock-fill"></i> Admin
+                        <i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Admin
                     </NavLink>
                 </Authorized>
             </AuthorizeView>
         </div>
 
         <!-- HAMBURGUER (só mobile) -->
-        <button class="navbar-toggler d-md-none border-0" type="button"
-                @onclick="ToggleMenu">
-            <span class="navbar-toggler-icon"></span>
+        <button class="navbar-toggler d-md-none border-0 shadow-none"
+                type="button"
+                @onclick="ToggleMenu"
+                aria-expanded="@menuAberto"
+                aria-controls="menu-mobile"
+                aria-label="@(menuAberto ? "Fechar menu de navegação" : "Abrir menu de navegação")">
+            <span class="navbar-toggler-icon" aria-hidden="true"></span>
         </button>
 
     </div>
@@ -78,56 +109,69 @@
     <!-- MENU MOBILE -->
     @if (menuAberto)
     {
-        <div class="d-md-none bg-dark border-top border-secondary px-3 pb-3">
-
+        <div id="menu-mobile" class="d-md-none w-100 tech-mobile-menu px-3 pb-3">
             <!-- BUSCA mobile -->
-            <div class="pt-3 pb-2">
-                <input type="text"
-                       class="form-control form-control-sm rounded-pill"
-                       placeholder="Buscar produtos..."
+            <div class="pt-3 pb-2 position-relative" role="search">
+                <label for="busca-mobile" class="visually-hidden">Buscar produtos</label>
+                <i class="bi bi-search tech-search-icon" style="top: 25px;" aria-hidden="true"></i>
+                <input id="busca-mobile"
+                       type="search"
+                       class="form-control tech-search-input rounded-pill"
+                       placeholder="Buscar produtos, marcas..."
                        @bind="termoPesquisa"
                        @bind:event="oninput"
                        @onkeydown="OnKeyDown" />
             </div>
 
-            <NavLink href="/" class="d-block text-white text-decoration-none py-2 border-bottom border-secondary" @onclick="FecharMenu">
-                <i class="bi bi-house"></i> Início
+            <!-- BOTÃO ALTERNAR TEMA (MOBILE) -->
+            <button type="button"
+                    class="tech-mobile-link w-100 text-start border-0 bg-transparent"
+                    @onclick="AlternarTema">
+                <i class="bi @(temaAtual == "dark" ? "bi-sun-fill text-warning" : "bi-moon-stars-fill") me-2" aria-hidden="true"></i>
+                @(temaAtual == "dark" ? "Ativar tema claro" : "Ativar tema escuro")
+            </button>
+
+            <NavLink href="/" Match="NavLinkMatch.All" class="tech-mobile-link" @onclick="FecharMenu">
+                <i class="bi bi-house" aria-hidden="true"></i> Início
             </NavLink>
-            <NavLink href="/produtos" class="d-block text-white text-decoration-none py-2 border-bottom border-secondary" @onclick="FecharMenu">
-                <i class="bi bi-grid"></i> Produtos
+            <NavLink href="/produtos" class="tech-mobile-link" @onclick="FecharMenu">
+                <i class="bi bi-grid" aria-hidden="true"></i> Produtos
             </NavLink>
-            <NavLink href="/carrinho" class="d-block text-white text-decoration-none py-2 border-bottom border-secondary" @onclick="FecharMenu">
-                <i class="bi bi-cart"></i> Carrinho
+            <NavLink href="/carrinho" class="tech-mobile-link" @onclick="FecharMenu">
+                <i class="bi bi-cart3" aria-hidden="true"></i> Carrinho
                 @if (Auth.IsAuthenticated && Carrinho.QuantidadeTotal > 0)
                 {
-                    <span class="badge bg-warning text-dark ms-1">@Carrinho.QuantidadeTotal</span>
+                    <span class="badge bg-danger rounded-pill ms-2">
+                        @Carrinho.QuantidadeTotal
+                        <span class="visually-hidden">@(Carrinho.QuantidadeTotal == 1 ? "item" : "itens")</span>
+                    </span>
                 }
             </NavLink>
 
             @if (Auth.IsAuthenticated)
             {
-                <NavLink href="/perfil" class="d-block text-white text-decoration-none py-2 border-bottom border-secondary" @onclick="FecharMenu">
-                    <i class="bi bi-person"></i> @Auth.UserName
+                <NavLink href="/perfil" class="tech-mobile-link" @onclick="FecharMenu">
+                    <i class="bi bi-person-circle" aria-hidden="true"></i> @Auth.UserName
                 </NavLink>
-                <a href="#" class="d-block text-danger text-decoration-none py-2 border-bottom border-secondary"
+                <a href="#" class="tech-mobile-link text-danger"
                    @onclick="Logout" @onclick:preventDefault>
-                    <i class="bi bi-box-arrow-right"></i> Sair
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair
                 </a>
             }
             else
             {
-                <NavLink href="/login" class="d-block text-white text-decoration-none py-2 border-bottom border-secondary" @onclick="FecharMenu">
-                    <i class="bi bi-person-circle"></i> Entrar
+                <NavLink href="/login" class="tech-mobile-link" @onclick="FecharMenu">
+                    <i class="bi bi-person" aria-hidden="true"></i> Entrar
                 </NavLink>
-                <NavLink href="/registrar" class="d-block text-white text-decoration-none py-2 border-bottom border-secondary" @onclick="FecharMenu">
-                    Cadastrar-se
+                <NavLink href="/registrar" class="tech-mobile-link" style="color: var(--primary-glow);" @onclick="FecharMenu">
+                    <i class="bi bi-person-plus" aria-hidden="true"></i> Cadastrar-se
                 </NavLink>
             }
 
             <AuthorizeView Roles="Admin">
                 <Authorized>
-                    <NavLink href="/admin" class="d-block text-warning text-decoration-none py-2" @onclick="FecharMenu">
-                        <i class="bi bi-shield-lock-fill"></i> Painel Admin
+                    <NavLink href="/admin" class="tech-mobile-link text-warning border-0" @onclick="FecharMenu">
+                        <i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Painel Admin
                     </NavLink>
                 </Authorized>
             </AuthorizeView>
@@ -137,7 +181,7 @@
 
 <!-- CONTEÚDO PRINCIPAL -->
 <div class="d-flex flex-column min-vh-100">
-    <main class="container mt-4 flex-grow-1">
+    <main id="conteudo-principal" class="container mt-4 flex-grow-1" tabindex="-1">
         @Body
     </main>
 
@@ -145,31 +189,36 @@
         <div class="container py-5">
             <div class="row g-4">
                 <div class="col-12 col-md-4">
-                    <h4 class="footer-title">TechStore</h4>
+                    <h2 class="h4 footer-title d-flex align-items-center gap-2">
+                        <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> TechStore
+                    </h2>
                     <p class="footer-text">
                         Sua loja de tecnologia com os melhores preços,
                         qualidade e entrega rápida.
                     </p>
                 </div>
                 <div class="col-12 col-md-4">
-                    <h5 class="footer-subtitle">Links Rápidos</h5>
-                    <ul class="footer-links">
-                        <li><NavLink href="/">Início</NavLink></li>
-                        <li><NavLink href="/produtos">Produtos</NavLink></li>
-                        <li><NavLink href="/carrinho">Carrinho</NavLink></li>
-                    </ul>
+                    <h3 class="h5 footer-subtitle">Links Rápidos</h3>
+                    <nav aria-label="Links do rodapé">
+                        <ul class="footer-links">
+                            <li><NavLink href="/">Início</NavLink></li>
+                            <li><NavLink href="/produtos">Produtos</NavLink></li>
+                            <li><NavLink href="/carrinho">Carrinho</NavLink></li>
+                        </ul>
+                    </nav>
                 </div>
                 <div class="col-12 col-md-4">
-                    <h5 class="footer-subtitle">Contato</h5>
-                    <p class="footer-text">📧 contato@techstore.com</p>
-                    <p class="footer-text">📞 (31) 99999-9999</p>
+                    <h3 class="h5 footer-subtitle">Contato</h3>
+                    <p class="footer-text"><i class="bi bi-envelope me-2" aria-hidden="true"></i>contato@techstore.com</p>
+                    <p class="footer-text"><i class="bi bi-telephone me-2" aria-hidden="true"></i>(31) 99999-9999</p>
                 </div>
             </div>
         </div>
         <div class="footer-bottom text-center py-3">
             © 2026 TechStore - Engenheira de Software
-            <a href="https://dalieneroque.github.io/Portifolio/" target="_blank"
-               style="text-decoration: none; color: #0d6efd; font-weight: bold;">
+            <a href="https://dalieneroque.github.io" target="_blank" rel="noopener noreferrer"
+               aria-label="Portfólio de Daliene Roque (abre em nova aba)"
+               style="text-decoration: none; color: var(--primary-glow); font-weight: 600;">
                 Daliene Roque
             </a>
         </div>
@@ -177,19 +226,35 @@
 </div>
 
 @code {
-    [Inject] NavigationManager NavManager { get; set; }
+    [Inject] NavigationManager NavManager { get; set; } = default!;
     private string termoPesquisa = string.Empty;
     private bool menuAberto = false;
+    private string temaAtual = "dark";
 
     private void ToggleMenu() => menuAberto = !menuAberto;
     private void FecharMenu() => menuAberto = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            temaAtual = await JS.InvokeAsync<string>("techStoreTheme.init");
+            StateHasChanged();
+        }
+    }
+
+    private async Task AlternarTema()
+    {
+        temaAtual = temaAtual == "dark" ? "light" : "dark";
+        await JS.InvokeVoidAsync("techStoreTheme.set", temaAtual);
+    }
 
     private void OnKeyDown(KeyboardEventArgs e)
     {
         if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(termoPesquisa))
         {
             menuAberto = false;
-            NavManager.NavigateTo($"/produtos?search={termoPesquisa}");
+            NavManager.NavigateTo($"/produtos?search={Uri.EscapeDataString(termoPesquisa)}");
         }
     }
 

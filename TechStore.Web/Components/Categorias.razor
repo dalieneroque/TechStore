@@ -1,32 +1,51 @@
-﻿<section class="container mb-5">
-    <div class="carousel-container">
-        <img src="@imagens[indiceAtual]"
-             class="img-fluid w-100 rounded shadow-lg banner-img"
-             alt="Banner TechStore">
+﻿@implements IDisposable
+
+<section class="container mb-5" aria-roledescription="carrossel" aria-label="Banners promocionais da TechStore">
+    <div class="carousel-container position-relative rounded-4 overflow-hidden border"
+         style="border-color: var(--border-color) !important; box-shadow: 0 20px 40px -15px rgba(0,0,0,0.6);">
+        <img src="@imagens[indiceAtual].Url"
+             class="img-fluid w-100 banner-img"
+             alt="@imagens[indiceAtual].Alt">
+
+        <button type="button"
+                class="btn btn-dark btn-sm position-absolute bottom-0 end-0 m-3 rounded-pill px-3"
+                @onclick="AlternarPausa"
+                aria-label="@(pausado ? "Reproduzir carrossel de banners" : "Pausar carrossel de banners")">
+            <i class="bi @(pausado ? "bi-play-fill" : "bi-pause-fill") me-1" aria-hidden="true"></i>
+            @(pausado ? "Reproduzir" : "Pausar")
+        </button>
     </div>
 </section>
 
 @code {
+    private record BannerItem(string Url, string Alt);
 
-    private List<string> imagens = new()
+    private List<BannerItem> imagens = new()
     {
-        "/imagens/banner-techstore1.png",
-        "/imagens/banner-techstore2.png",
-        "/imagens/banner-techstore3.png"
+        new("/imagens/banner-techstore1.png", "Promoção de periféricos e setups gamers TechStore"),
+        new("/imagens/banner-techstore2.png", "Ofertas em hardware, placas de vídeo e monitores"),
+        new("/imagens/banner-techstore3.png", "Frete rápido e parcelamento especial em produtos de tecnologia")
     };
 
     private int indiceAtual = 0;
+    private bool pausado = false;
     private Timer? timer;
 
     protected override void OnInitialized()
     {
-        timer = new Timer(TrocarImagem, null, 3000, 3000);
+        timer = new Timer(TrocarImagem, null, 4000, 4000);
     }
 
     private void TrocarImagem(object? state)
     {
+        if (pausado) return;
         indiceAtual = (indiceAtual + 1) % imagens.Count;
         InvokeAsync(StateHasChanged);
+    }
+
+    private void AlternarPausa()
+    {
+        pausado = !pausado;
     }
 
     public void Dispose()

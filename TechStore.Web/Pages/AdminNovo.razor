@@ -7,73 +7,99 @@
 @inject TechStore.Web.Services.ProdutoService ProdutoService
 @inject TechStore.Web.Services.CategoriaService CategoriaService
 
-@if (!string.IsNullOrEmpty(erro))
-{
-    <div class="alert alert-danger">@erro</div>
-}
+<div class="row justify-content-center my-4">
+    <div class="col-12 col-lg-7">
+        <div class="card border-0"
+             style="background-color: var(--bg-surface); border: 1px solid var(--border-color) !important; border-radius: 18px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); overflow: hidden;">
 
-<div class="row justify-content-center">
-    <div class="col-lg-6">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-dark text-white">
-                <h5 class="mb-0">
-                    <i class="bi bi-box-seam"></i> Novo Produto
-                </h5>
+            <div class="card-header p-4"
+                 style="background-color: #0f172a; border-bottom: 1px solid var(--border-color);">
+                <h1 class="h5 mb-0 fw-bold text-white">
+                    <i class="bi bi-box-seam me-2" aria-hidden="true" style="color: var(--primary-glow);"></i>Novo Produto
+                </h1>
             </div>
 
-            <div class="card-body">
+            <div class="card-body p-4">
+
+                @if (!string.IsNullOrEmpty(erro))
+                {
+                    <div role="alert" aria-live="assertive" class="alert alert-danger py-2 small">
+                        @erro
+                    </div>
+                }
+
                 <EditForm Model="novoProduto" OnValidSubmit="Salvar">
                     <DataAnnotationsValidator />
-                    <ValidationSummary class="alert alert-danger" />
+                    <div role="alert" aria-live="assertive">
+                        <ValidationSummary class="alert alert-danger py-2 small" />
+                    </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Nome do Produto</label>
-                        <InputText class="form-control" @bind-Value="novoProduto.Nome" />
+                        <label for="novo-nome" class="form-label fw-semibold text-white">Nome do Produto</label>
+                        <InputText id="novo-nome" class="form-control" @bind-Value="novoProduto.Nome" />
                         <ValidationMessage For="@(() => novoProduto.Nome)" />
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Descrição</label>
-                        <InputText class="form-control" @bind-Value="novoProduto.Descricao" />
+                        <label for="novo-descricao" class="form-label fw-semibold text-white">Descrição</label>
+                        <InputText id="novo-descricao" class="form-control" @bind-Value="novoProduto.Descricao" />
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">URL da Imagem</label>
-                        <InputText class="form-control" @bind-Value="novoProduto.ImagemUrl" />
+                        <label for="novo-imagem" class="form-label fw-semibold text-white">URL da Imagem</label>
+                        <InputText id="novo-imagem" class="form-control" @bind-Value="novoProduto.ImagemUrl" />
                         <ValidationMessage For="@(() => novoProduto.ImagemUrl)" />
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Preço</label>
-                        <InputNumber class="form-control" @bind-Value="novoProduto.Preco" />
-                        <ValidationMessage For="@(() => novoProduto.Preco)" />
+                    @if (!string.IsNullOrWhiteSpace(novoProduto.ImagemUrl))
+                    {
+                        <div class="mb-3 p-3 text-center rounded-3"
+                             style="background-color: #0b0f19; border: 1px solid var(--border-color);">
+                            <small class="text-muted mb-2 d-block">Pré-visualização da imagem</small>
+                            <img src="@novoProduto.ImagemUrl"
+                                 alt="@(string.IsNullOrWhiteSpace(novoProduto.Nome) ? "Pré-visualização do novo produto" : $"Pré-visualização de {novoProduto.Nome}")"
+                                 class="img-fluid rounded"
+                                 style="max-height: 220px; object-fit: contain;"
+                                 onerror="this.style.display='none'" />
+                        </div>
+                    }
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="novo-preco" class="form-label fw-semibold text-white">Preço (R$)</label>
+                            <InputNumber id="novo-preco" class="form-control" @bind-Value="novoProduto.Preco" />
+                            <ValidationMessage For="@(() => novoProduto.Preco)" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="novo-estoque" class="form-label fw-semibold text-white">Quantidade em Estoque</label>
+                            <InputNumber id="novo-estoque" class="form-control" @bind-Value="novoProduto.QuantidadeEstoque" />
+                            <ValidationMessage For="@(() => novoProduto.QuantidadeEstoque)" />
+                        </div>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Quantidade em Estoque</label>
-                        <InputNumber class="form-control" @bind-Value="novoProduto.QuantidadeEstoque" />
-                        <ValidationMessage For="@(() => novoProduto.QuantidadeEstoque)" />
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Categoria</label>
+                        <label for="novo-categoria" class="form-label fw-semibold text-white">Categoria</label>
                         @if (categorias == null)
                         {
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="spinner-border spinner-border-sm text-secondary"></div>
-                                <small class="text-muted">Carregando categorias...</small>
+                            <div role="status" aria-live="polite" class="d-flex align-items-center gap-2 text-muted small">
+                                <div class="spinner-border spinner-border-sm text-info" aria-hidden="true"></div>
+                                <span>Carregando categorias...</span>
                             </div>
                         }
                         else if (!categorias.Any())
                         {
-                            <div class="alert alert-warning py-2">
+                            <div role="status" aria-live="polite" class="alert alert-warning py-2 small mb-0">
                                 Nenhuma categoria cadastrada.
                                 <a href="/admin/categorias/nova" class="alert-link">Criar categoria</a>
                             </div>
                         }
                         else
                         {
-                            <InputSelect class="form-select" @bind-Value="novoProduto.CategoriaId">
+                            <InputSelect id="novo-categoria"
+                                         class="form-select"
+                                         style="background-color: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main);"
+                                         @bind-Value="novoProduto.CategoriaId">
                                 <option value="0" disabled>Selecione uma categoria</option>
                                 @foreach (var c in categorias)
                                 {
@@ -84,11 +110,16 @@
                     </div>
 
                     <div class="d-flex justify-content-end gap-2 mt-4">
-                        <button type="button" class="btn btn-outline-secondary" @onclick="Cancelar">
+                        <button type="button"
+                                class="btn btn-outline-secondary rounded-pill px-4"
+                                @onclick="Cancelar">
                             Cancelar
                         </button>
-                        <button type="submit" class="btn btn-success" disabled="@salvando">
-                            <i class="bi bi-check-lg"></i>
+                        <button type="submit"
+                                class="btn btn-primary px-4"
+                                disabled="@salvando"
+                                aria-busy="@salvando">
+                            <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
                             @(salvando ? "Salvando..." : "Salvar Produto")
                         </button>
                     </div>
@@ -122,6 +153,7 @@
         try
         {
             salvando = true;
+            erro = null;
             await ProdutoService.CriarProduto(novoProduto);
             Navigation.NavigateTo("/admin");
         }

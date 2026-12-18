@@ -5,110 +5,135 @@
 @inject AuthService Auth
 @inject PedidoService PedidoService
 
-
-
-<section class="bg-dark text-white p-4 rounded shadow mb-4">
-    <div class="container text-center">
-        <h1 class="fw-bold">Meu Carrinho</h1>
-        <p class="lead mb-0">Confira os melhores produtos de tecnologia</p>
+<section class="hero-tech p-4 mb-4" aria-labelledby="titulo-carrinho">
+    <div class="container text-center position-relative" style="z-index: 2;">
+        <h1 id="titulo-carrinho" class="h2 fw-bold mb-2">
+            <i class="bi bi-cart3 me-2" aria-hidden="true" style="color: var(--primary-glow);"></i>Meu Carrinho
+        </h1>
+        <p class="mb-0" style="color: #cbd5e1;">Confira seus itens e finalize seu pedido com segurança</p>
     </div>
 </section>
 
-
-<div class="cart-container">
+<div class="cart-container mb-5">
     @if (!carrinho.Itens.Any())
     {
-        <div class="alert alert-info text-center">
-            <h5 class="mb-2">Seu carrinho está vazio</h5>
+        <div role="status" aria-live="polite" class="text-center py-5">
+            <i class="bi bi-cart-x display-4 text-muted mb-3 d-block" aria-hidden="true"></i>
+            <h2 class="h4 fw-bold text-white mb-2">Seu carrinho está vazio</h2>
+            <p class="text-muted mb-4">Que tal conferir nossos produtos de tecnologia?</p>
 
-            <p class="mb-3">
-                Que tal conferir nossos produtos?
-            </p>
-
-            <button class="btn btn-primary"
+            <button type="button"
+                    class="btn btn-primary px-4"
                     @onclick="@(() => Navigation.NavigateTo("/produtos"))">
-                Ver produtos
+                <i class="bi bi-grid me-2" aria-hidden="true"></i>Ver produtos
             </button>
         </div>
     }
     else
     {
-        <table class="table align-middle">
-            <thead>
-                <tr>
-                    <th>Produto</th>
-                    <th>Quantidade</th>
-                    <th>Preço</th>                   
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in carrinho.Itens)
-                {
-                    <tr>
-                        <td>@item.ProdutoNome</td>
-                        <td>@item.Quantidade</td>
-                        <td>R$ @item.PrecoUnitario.ToString("N2")</td>
-                        <td>
-                            <button class="btn btn-sm btn-danger"
-                                    @onclick="() => carrinho.RemoverItemAsync(item.ProdutoId)">
-                                ❌
-                            </button>
-                        </td>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0"
+                   style="--bs-table-bg: transparent; --bs-table-hover-bg: rgba(99, 102, 241, 0.08);">
+                <caption class="visually-hidden">Itens adicionados ao seu carrinho de compras</caption>
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+                        <th scope="col">Produto</th>
+                        <th scope="col">Quantidade</th>
+                        <th scope="col">Preço</th>
+                        <th scope="col" class="text-center">Ações</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach (var item in carrinho.Itens)
+                    {
+                        <tr>
+                            <td class="fw-semibold text-white">@item.ProdutoNome</td>
+                            <td>
+                                <span class="badge rounded-pill px-3"
+                                      style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3);">
+                                    @item.Quantidade
+                                </span>
+                            </td>
+                            <td class="fw-bold" style="color: var(--primary-glow);">
+                                <span class="visually-hidden">Preço unitário: </span>
+                                R$ @item.PrecoUnitario.ToString("N2")
+                            </td>
+                            <td class="text-center">
+                                <button type="button"
+                                        class="btn-remove"
+                                        @onclick="() => carrinho.RemoverItemAsync(item.ProdutoId)"
+                                        aria-label="@($"Remover {item.ProdutoNome} do carrinho")"
+                                        title="Remover item">
+                                    <i class="bi bi-trash" aria-hidden="true"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
 
-        <div class="mt-4 p-4" border rounded shadow-sm">
-            <h5 class="mb-3">Finalizar Pedido</h5>
+        <form class="mt-4 p-4 rounded-4"
+              style="background-color: #0f172a; border: 1px solid var(--border-color);"
+              @onsubmit="FinalizarPedido"
+              @onsubmit:preventDefault>
+
+            <h2 class="h5 fw-bold text-white mb-4">Finalizar Pedido</h2>
 
             <div class="mb-3">
-                <label class="form-label">Endereço de entrega</label>
-                <textarea class="form-control"
+                <label for="endereco-entrega" class="form-label fw-semibold text-white">
+                    Endereço de entrega
+                </label>
+                <textarea id="endereco-entrega"
+                          class="form-control"
                           rows="3"
                           placeholder="Informe o endereço completo"
-                          @bind="enderecoEntrega">
-                    </textarea>
+                          required
+                          aria-required="true"
+                          @bind="enderecoEntrega"></textarea>
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Observações (opcional)</label>
-                <textarea class="form-control"
+                <label for="observacoes-pedido" class="form-label fw-semibold text-white">
+                    Observações (opcional)
+                </label>
+                <textarea id="observacoes-pedido"
+                          class="form-control"
                           rows="2"
-                          placeholder="Ex: horário de entrega, referência..."
-                          @bind="observacoes">
-                    </textarea>
+                          placeholder="Ex: horário de entrega, ponto de referência..."
+                          @bind="observacoes"></textarea>
             </div>
 
             @if (!string.IsNullOrEmpty(erro))
             {
-                <div class="alert alert-danger">
+                <div role="alert" aria-live="assertive" class="alert alert-danger py-2 small">
                     @erro
                 </div>
             }
 
-            <div class="d-flex justify-content-between align-items-center mt-4">
-                <h5 class="mb-0">
-                    Total: <strong>R$ @carrinho.ValorTotal.ToString("N2")</strong>
-                </h5>
+            <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mt-4 pt-3"
+                 style="border-top: 1px solid var(--border-color);">
+                <div class="cart-total m-0">
+                    Total: <span>R$ @carrinho.ValorTotal.ToString("N2")</span>
+                </div>
 
-                <button class="btn btn-success btn-lg"
-                        @onclick="FinalizarPedido">
-                    Finalizar Pedido
+                <button type="submit"
+                        class="btn btn-primary btn-lg px-4"
+                        disabled="@finalizando"
+                        aria-busy="@finalizando">
+                    <i class="bi bi-check2-circle me-2" aria-hidden="true"></i>
+                    @(finalizando ? "Finalizando..." : "Finalizar Pedido")
                 </button>
             </div>
-        </div>
+        </form>
     }
 </div>
-
-
-
-
 
 @code {
     private string enderecoEntrega = string.Empty;
     private string observacoes = string.Empty;
     private string? erro;
+    private bool finalizando = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -131,11 +156,15 @@
             return;
         }
 
+        finalizando = true;
+
         var pedido = await PedidoService.CriarPedidoAsync(new TechStore.Application.DTOs.CriarPedidoDTO
         {
             EnderecoEntrega = enderecoEntrega,
             Observacoes = observacoes
         });
+
+        finalizando = false;
 
         if (pedido == null)
         {
@@ -143,14 +172,7 @@
             return;
         }
 
-        await PedidoService.CriarPedidoAsync(new TechStore.Application.DTOs.CriarPedidoDTO
-        {
-            EnderecoEntrega = enderecoEntrega,
-            Observacoes = observacoes
-        });
         await carrinho.LimparCarrinhoAsync();
         Navigation.NavigateTo("/pedido-sucesso");
     }
 }
-}
-

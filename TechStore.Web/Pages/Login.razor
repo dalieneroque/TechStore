@@ -3,43 +3,62 @@
 @inject AuthService Auth
 @inject NavigationManager Navigation
 
-<div class="d-flex justify-content-center align-items-center vh-100 bg-light">
-    <div class="card shadow-lg p-4" style="width: 100%; max-width: 420px; border-radius: 12px;">
+<div class="d-flex justify-content-center align-items-center py-5">
+    <div class="card border-0 p-4 register-card">
 
         <div class="text-center mb-4">
-            <div class="mb-2">
-                <i class="bi bi-person-circle fs-1 text-dark"></i>
+            <div class="mb-2" aria-hidden="true">
+                <i class="bi bi-person-circle fs-1" style="color: var(--primary-glow);"></i>
             </div>
-            <h4 class="fw-bold">Entrar</h4>
-            <p class="text-muted small">Informe os seus dados abaixo para acessá-la.</p>
+            <h1 class="h4 fw-bold text-white mb-1">Entrar</h1>
+            <p class="text-muted small mb-0">Informe os seus dados abaixo para acessar sua conta.</p>
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Email</label>
-            <input class="form-control"
-                   type="email"
-                   placeholder="seu@email.com"
-                   @bind="email" />
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Senha</label>
-            <input class="form-control"
-                   type="password"
-                   placeholder="********"
-                   @bind="senha" />
-        </div>
-
-        <button class="btn btn-dark w-100 mt-2" @onclick="Entrar">
-            Entrar
-        </button>
-
-        @if (!string.IsNullOrEmpty(erro))
-        {
-            <div class="alert alert-danger mt-3 text-center">
-                @erro
+        <form @onsubmit="Entrar" @onsubmit:preventDefault>
+            <div class="mb-3">
+                <label for="login-email" class="form-label fw-semibold text-white">Email</label>
+                <input id="login-email"
+                       class="form-control"
+                       type="email"
+                       placeholder="seu@email.com"
+                       autocomplete="email"
+                       required
+                       aria-required="true"
+                       @bind="email" />
             </div>
-        }
+
+            <div class="mb-3">
+                <label for="login-senha" class="form-label fw-semibold text-white">Senha</label>
+                <input id="login-senha"
+                       class="form-control"
+                       type="password"
+                       placeholder="********"
+                       autocomplete="current-password"
+                       required
+                       aria-required="true"
+                       @bind="senha" />
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary w-100 mt-2"
+                    disabled="@entrando"
+                    aria-busy="@entrando">
+                <i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>
+                @(entrando ? "Entrando..." : "Entrar")
+            </button>
+
+            @if (!string.IsNullOrEmpty(erro))
+            {
+                <div role="alert" aria-live="assertive" class="alert alert-danger mt-3 py-2 small text-center mb-0">
+                    @erro
+                </div>
+            }
+        </form>
+
+        <p class="text-center text-muted small mt-4 mb-0">
+            Ainda não tem conta?
+            <NavLink href="/registrar" class="fw-semibold">Cadastre-se</NavLink>
+        </p>
     </div>
 </div>
 
@@ -47,16 +66,20 @@
     private string email = string.Empty;
     private string senha = string.Empty;
     private string erro = string.Empty;
+    private bool entrando = false;
 
     private async Task Entrar()
     {
         erro = string.Empty;
+        entrando = true;
 
         var sucesso = await Auth.LoginAsync(new TechStore.Application.DTOs.LoginDTO
         {
             Email = email,
             Senha = senha
         });
+
+        entrando = false;
 
         if (!sucesso)
         {

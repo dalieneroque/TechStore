@@ -6,43 +6,63 @@
 @inject TechStore.Web.Services.CategoriaService CategoriaService
 @inject NavigationManager Navigation
 
-<div class="row justify-content-center">
-    <div class="col-lg-6">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-dark text-white">
-                <h5 class="mb-0">
-                    <i class="bi bi-tags"></i> Nova Categoria
-                </h5>
+<div class="row justify-content-center my-4">
+    <div class="col-12 col-lg-6">
+        <div class="card border-0"
+             style="background-color: var(--bg-surface); border: 1px solid var(--border-color) !important; border-radius: 18px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); overflow: hidden;">
+
+            <div class="card-header p-4"
+                 style="background-color: #0f172a; border-bottom: 1px solid var(--border-color);">
+                <h1 class="h5 mb-0 fw-bold text-white">
+                    <i class="bi bi-tags me-2" aria-hidden="true" style="color: var(--primary-glow);"></i>Nova Categoria
+                </h1>
             </div>
 
-            <div class="card-body">
+            <div class="card-body p-4">
 
                 @if (!string.IsNullOrEmpty(erro))
                 {
-                    <div class="alert alert-danger">@erro</div>
+                    <div role="alert" aria-live="assertive" class="alert alert-danger py-2 small">
+                        @erro
+                    </div>
                 }
 
                 @if (sucesso)
                 {
-                    <div class="alert alert-success">Categoria criada com sucesso!</div>
+                    <div role="status" aria-live="polite" class="alert alert-success py-2 small">
+                        Categoria criada com sucesso!
+                    </div>
                 }
 
-                <div class="mb-3">
-                    <label class="form-label fw-semibold">Nome da Categoria</label>
-                    <input class="form-control"
-                           @bind="categoria.Nome"
-                           placeholder="Ex: Eletrônicos" />
-                </div>
+                <form @onsubmit="Salvar" @onsubmit:preventDefault>
+                    <div class="mb-4">
+                        <label for="nome-categoria" class="form-label fw-semibold text-white">
+                            Nome da Categoria
+                        </label>
+                        <input id="nome-categoria"
+                               type="text"
+                               class="form-control"
+                               @bind="categoria.Nome"
+                               placeholder="Ex: Eletrônicos"
+                               required
+                               aria-required="true" />
+                    </div>
 
-                <div class="d-flex justify-content-end gap-2 mt-4">
-                    <button class="btn btn-outline-secondary" @onclick="Cancelar">
-                        Cancelar
-                    </button>
-                    <button class="btn btn-success" @onclick="Salvar" disabled="@salvando">
-                        <i class="bi bi-check-lg"></i>
-                        @(salvando ? "Salvando..." : "Salvar Categoria")
-                    </button>
-                </div>
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <button type="button"
+                                class="btn btn-outline-secondary rounded-pill px-4"
+                                @onclick="Cancelar">
+                            Cancelar
+                        </button>
+                        <button type="submit"
+                                class="btn btn-primary px-4"
+                                disabled="@salvando"
+                                aria-busy="@salvando">
+                            <i class="bi bi-check-lg me-1" aria-hidden="true"></i>
+                            @(salvando ? "Salvando..." : "Salvar Categoria")
+                        </button>
+                    </div>
+                </form>
 
             </div>
         </div>
@@ -66,7 +86,7 @@
             await CategoriaService.CriarCategoriaAsync(categoria);
 
             sucesso = true;
-            categoria = new(); 
+            categoria = new();
         }
         catch (Exception ex)
         {

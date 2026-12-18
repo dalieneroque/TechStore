@@ -4,71 +4,97 @@
 @inject TechStore.Web.Services.AuthService AuthService
 @attribute [Authorize]
 
-<div class="container d-flex justify-content-center mt-5">
+<PageTitle>TechStore - Perfil</PageTitle>
 
-    <div class="card shadow-lg p-4 rounded-4 perfil-card"
-         style="max-width: 450px; width:100%;">
+<div class="container d-flex justify-content-center py-5">
 
-        <h3 class="text-center mb-4 text-primary fw-bold">
-            <i class="bi bi-shield-lock me-2"></i>
-            Alterar Senha
-        </h3>
+    <div class="card border-0 p-4 perfil-card"
+         style="max-width: 450px; width: 100%; background-color: var(--bg-surface); border: 1px solid var(--border-color) !important; border-radius: 18px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);">
+
+        <div class="text-center mb-4">
+            <div class="mb-2" aria-hidden="true">
+                <i class="bi bi-shield-lock fs-1" style="color: var(--primary-glow);"></i>
+            </div>
+            <h1 class="h4 fw-bold text-white mb-1">Alterar Senha</h1>
+            <p class="text-muted small mb-0">Mantenha sua conta segura atualizando sua senha.</p>
+        </div>
 
         <EditForm Model="model" OnValidSubmit="AlterarSenha">
             <DataAnnotationsValidator />
-            <ValidationSummary class="text-danger mb-3" />
+            <div role="alert" aria-live="assertive">
+                <ValidationSummary class="alert alert-danger py-2 small mb-3" />
+            </div>
 
             <!-- Senha Atual -->
             <div class="mb-3">
-                <label class="form-label fw-semibold">Senha Atual</label>
+                <label for="senha-atual" class="form-label fw-semibold text-white">Senha Atual</label>
                 <div class="input-group">
-                    <span class="input-group-text">
+                    <span class="input-group-text"
+                          style="background-color: #0f172a; border-color: var(--border-color); color: var(--text-muted);"
+                          aria-hidden="true">
                         <i class="bi bi-lock"></i>
                     </span>
-                    <InputText type="password"
+                    <InputText id="senha-atual"
+                               type="password"
                                class="form-control"
+                               autocomplete="current-password"
+                               required
+                               aria-required="true"
                                @bind-Value="model.SenhaAtual" />
                 </div>
             </div>
 
             <!-- Nova Senha -->
-            <div class="mb-4">
-                <label class="form-label fw-semibold">Nova Senha</label>
+            <div class="mb-3">
+                <label for="nova-senha" class="form-label fw-semibold text-white">Nova Senha</label>
                 <div class="input-group">
-                    <span class="input-group-text">
+                    <span class="input-group-text"
+                          style="background-color: #0f172a; border-color: var(--border-color); color: var(--text-muted);"
+                          aria-hidden="true">
                         <i class="bi bi-key"></i>
                     </span>
-                    <InputText type="password"
+                    <InputText id="nova-senha"
+                               type="password"
                                class="form-control"
+                               autocomplete="new-password"
+                               required
+                               aria-required="true"
                                @bind-Value="model.NovaSenha" />
                 </div>
             </div>
 
             <!-- Confirmar Nova Senha -->
             <div class="mb-4">
-                <label class="form-label fw-semibold">Confirmar Nova Senha</label>
+                <label for="confirmar-nova-senha" class="form-label fw-semibold text-white">Confirmar Nova Senha</label>
                 <div class="input-group">
-                    <span class="input-group-text">
+                    <span class="input-group-text"
+                          style="background-color: #0f172a; border-color: var(--border-color); color: var(--text-muted);"
+                          aria-hidden="true">
                         <i class="bi bi-check2-circle"></i>
                     </span>
-                    <InputText type="password"
+                    <InputText id="confirmar-nova-senha"
+                               type="password"
                                class="form-control"
+                               autocomplete="new-password"
+                               required
+                               aria-required="true"
                                @bind-Value="model.ConfirmarNovaSenha" />
                 </div>
             </div>
 
-
             <button type="submit"
-                    class="btn btn-primary w-100 fw-bold rounded-3"
-                    disabled="@carregando">
+                    class="btn btn-primary w-100 fw-semibold"
+                    disabled="@carregando"
+                    aria-busy="@carregando">
 
                 @if (carregando)
                 {
-                    <span class="spinner-border spinner-border-sm me-2"></span>
+                    <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
                     <span>Alterando...</span>
                 }
                 else
                 {
+                    <i class="bi bi-check-lg me-2" aria-hidden="true"></i>
                     <span>Atualizar Senha</span>
                 }
 
@@ -78,16 +104,16 @@
 
         @if (!string.IsNullOrWhiteSpace(mensagemSucesso))
         {
-            <div class="alert alert-success mt-3 text-center">
-                <i class="bi bi-check-circle me-2"></i>
+            <div role="status" aria-live="polite" class="alert alert-success mt-3 py-2 small text-center mb-0">
+                <i class="bi bi-check-circle me-2" aria-hidden="true"></i>
                 @mensagemSucesso
             </div>
         }
 
         @if (!string.IsNullOrWhiteSpace(mensagemErro))
         {
-            <div class="alert alert-danger mt-3 text-center">
-                <i class="bi bi-exclamation-triangle me-2"></i>
+            <div role="alert" aria-live="assertive" class="alert alert-danger mt-3 py-2 small text-center mb-0">
+                <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
                 @mensagemErro
             </div>
         }
@@ -97,7 +123,6 @@
 </div>
 
 @code {
-
     private AlterarSenhaDTO model = new();
     private string? mensagemSucesso;
     private string? mensagemErro;

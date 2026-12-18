@@ -1,26 +1,42 @@
 ﻿@page "/pedido-sucesso"
+@inject NavigationManager Navigation
 
-<section class="container text-center mt-5">
-    <div class="card shadow p-4">
-        <h1 class="text-success fw-bold mb-3">✅ Pedido realizado com sucesso!</h1>
+<PageTitle>TechStore - Pedido Confirmado</PageTitle>
 
-        <p class="lead">
-            Obrigada pela sua compra 💙
+<section class="container d-flex justify-content-center align-items-center py-5"
+         aria-labelledby="titulo-pedido-sucesso"
+         role="status"
+         aria-live="polite">
+    <div class="card border-0 text-center p-4 p-md-5"
+         style="max-width: 560px; width: 100%; background-color: var(--bg-surface); border: 1px solid var(--border-color) !important; border-radius: 20px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);">
+
+        <div class="mx-auto mb-4 d-flex align-items-center justify-content-center rounded-circle"
+             style="width: 76px; height: 76px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.35);"
+             aria-hidden="true">
+            <i class="bi bi-check-lg fs-1" style="color: var(--success);"></i>
+        </div>
+
+        <h1 id="titulo-pedido-sucesso" class="h2 fw-bold mb-3" style="color: var(--success);">
+            Pedido realizado com sucesso!
+        </h1>
+
+        <p class="lead mb-4" style="color: #cbd5e1;">
+            Obrigada pela sua compra!
             Seu pedido foi registrado e em breve será processado.
         </p>
 
-        <div class="mt-4 d-flex justify-content-center gap-3">
-            <button class="btn btn-primary"
+        <div class="mt-2 d-flex flex-wrap justify-content-center gap-3">
+            <button type="button"
+                    class="btn btn-primary px-4"
                     @onclick="@(() => Navigation.NavigateTo("/produtos"))">
-                Continuar comprando
+                <i class="bi bi-bag me-2" aria-hidden="true"></i>Continuar comprando
             </button>
 
-            <button class="btn btn-outline-secondary"
+            <button type="button"
+                    class="btn btn-outline-secondary rounded-pill px-4"
                     @onclick="@(() => Navigation.NavigateTo("/"))">
-                Voltar para o início
+                <i class="bi bi-house me-2" aria-hidden="true"></i>Voltar para o início
             </button>
         </div>
     </div>
 </section>
-
-@inject NavigationManager Navigation
