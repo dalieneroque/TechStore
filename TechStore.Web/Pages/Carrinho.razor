@@ -32,8 +32,8 @@
     else
     {
         <div class="table-responsive">
-            <table class="table table-dark table-hover align-middle mb-0"
-                   style="--bs-table-bg: transparent; --bs-table-hover-bg: rgba(99, 102, 241, 0.08);">
+            <table class="table table-hover align-middle mb-0"
+                   style="--bs-table-bg: transparent; --bs-table-color: var(--text-main); --bs-table-hover-bg: rgba(99, 102, 241, 0.08); --bs-table-hover-color: var(--text-main);">
                 <caption class="visually-hidden">Itens adicionados ao seu carrinho de compras</caption>
                 <thead>
                     <tr style="border-bottom: 1px solid var(--border-color);">
@@ -47,10 +47,10 @@
                     @foreach (var item in carrinho.Itens)
                     {
                         <tr>
-                            <td class="fw-semibold text-white">@item.ProdutoNome</td>
+                            <td class="fw-semibold" style="color: var(--text-main);">@item.ProdutoNome</td>
                             <td>
                                 <span class="badge rounded-pill px-3"
-                                      style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3);">
+                                      style="background: rgba(56, 189, 248, 0.15); color: var(--primary-glow); border: 1px solid rgba(56, 189, 248, 0.3);">
                                     @item.Quantidade
                                 </span>
                             </td>
@@ -74,14 +74,14 @@
         </div>
 
         <form class="mt-4 p-4 rounded-4"
-              style="background-color: #0f172a; border: 1px solid var(--border-color);"
+              style="background-color: var(--bg-main); border: 1px solid var(--border-color);"
               @onsubmit="FinalizarPedido"
               @onsubmit:preventDefault>
 
-            <h2 class="h5 fw-bold text-white mb-4">Finalizar Pedido</h2>
+            <h2 class="h5 fw-bold mb-4" style="color: var(--text-main);">Finalizar Pedido</h2>
 
             <div class="mb-3">
-                <label for="endereco-entrega" class="form-label fw-semibold text-white">
+                <label for="endereco-entrega" class="form-label fw-semibold">
                     Endereço de entrega
                 </label>
                 <textarea id="endereco-entrega"
@@ -94,7 +94,7 @@
             </div>
 
             <div class="mb-3">
-                <label for="observacoes-pedido" class="form-label fw-semibold text-white">
+                <label for="observacoes-pedido" class="form-label fw-semibold">
                     Observações (opcional)
                 </label>
                 <textarea id="observacoes-pedido"
@@ -113,7 +113,7 @@
 
             <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mt-4 pt-3"
                  style="border-top: 1px solid var(--border-color);">
-                <div class="cart-total m-0">
+                <div class="cart-total m-0" style="color: var(--text-main);">
                     Total: <span>R$ @carrinho.ValorTotal.ToString("N2")</span>
                 </div>
 
