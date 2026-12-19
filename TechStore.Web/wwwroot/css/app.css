@@ -548,7 +548,7 @@ table {
 }
 
 th {
-    background-color: #0f172a;
+    background-color: var(--bg-main);
     color: var(--text-muted);
     padding: 14px 12px;
     text-align: left;
@@ -780,4 +780,10 @@ td {
 
 [data-theme="light"] .text-white {
     color: #0f172a !important;
+}
+
+[data-theme="light"] .bg-dark {
+    background-color: var(--bg-surface-hover) !important;
+    color: var(--text-main) !important;
+    border: 1px solid var(--border-color);
 }
