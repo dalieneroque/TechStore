@@ -56,11 +56,13 @@ namespace TechStore.Application.Services
                     };
                 }
 
+                var dataNascimentoUtc = DateTime.SpecifyKind(registrarDTO.DataNascimento, DateTimeKind.Utc);
+
                 var usuario = new Usuario(
                     registrarDTO.NomeCompleto,
                     registrarDTO.Email,
                     registrarDTO.CPF,
-                    registrarDTO.DataNascimento);
+                    dataNascimentoUtc);
 
                 var resultado = await _userManager.CreateAsync(usuario, registrarDTO.Senha);
 
